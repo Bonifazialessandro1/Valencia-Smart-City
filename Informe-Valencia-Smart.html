@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valencia — Modelo de Smart City</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0f1a;
+      --surface: #0f1726;
+      --surface2: #152035;
+      --accent: #e8a04a;
+      --accent2: #4ab8e8;
+      --accent3: #7be8a0;
+      --accent4: #c47be8;
+      --text: #d4dde8;
+      --text-muted: #6b7e94;
+      --border: rgba(74, 184, 232, 0.15);
+      --glow: rgba(232, 160, 74, 0.08);
+      --glow2: rgba(196, 123, 232, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ====== TOPBAR ====== */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10,15,26,0.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 2.5rem;
+    }
+    .topbar-logo {
+      font-family: 'DM Mono', monospace; font-size: 0.7rem;
+      color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase;
+    }
+    .topbar-nav { display: flex; gap: 1.6rem; list-style: none; flex-wrap: wrap; }
+    .topbar-nav a {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      color: var(--text-muted); text-decoration: none;
+      letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s;
+    }
+    .topbar-nav a:hover { color: var(--accent2); }
+
+    /* ====== HERO ====== */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 7rem 5% 4rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(74,184,232,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(232,160,74,0.06) 0%, transparent 70%),
+        linear-gradient(180deg, #0a0f1a 0%, #0f1726 100%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(74,184,232,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74,184,232,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-badge {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--accent);
+      letter-spacing: 0.2em; text-transform: uppercase;
+      border: 1px solid rgba(232,160,74,0.3); display: inline-block;
+      padding: 0.3rem 0.8rem; border-radius: 2px; margin-bottom: 1.5rem;
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 8vw, 7rem); font-weight: 300;
+      line-height: 1.05; letter-spacing: -0.02em; color: #fff; max-width: 900px;
+      animation: fadeUp 0.9s 0.1s ease both;
+    }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero-sub {
+      font-size: 1rem; color: var(--text-muted); max-width: 640px;
+      margin-top: 1.5rem; font-weight: 300; animation: fadeUp 1s 0.2s ease both;
+    }
+    .hero-meta {
+      display: flex; gap: 2.5rem; flex-wrap: wrap; margin-top: 3rem;
+      padding-top: 2rem; border-top: 1px solid var(--border);
+      animation: fadeUp 1.1s 0.3s ease both;
+    }
+    .hero-meta-item label {
+      display: block; font-family: 'DM Mono', monospace; font-size: 0.6rem;
+      color: var(--accent2); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.25rem;
+    }
+    .hero-meta-item span { font-size: 0.88rem; color: var(--text); }
+
+    /* ====== LAYOUT ====== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 5%; }
+    section { padding: 6rem 0; }
+
+    /* ====== SECTION HEADERS ====== */
+    .section-label {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--accent);
+      letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.75rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+    .section-label.geo { color: var(--accent4); }
+    .section-label.geo::after { background: linear-gradient(90deg, rgba(196,123,232,0.2), transparent); }
+    .section-label.eco { color: var(--accent3); }
+    .section-label.eco::after { background: linear-gradient(90deg, rgba(123,232,160,0.2), transparent); }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300; line-height: 1.15; color: #fff; margin-bottom: 1rem;
+    }
+    .section-title em { color: var(--accent); font-style: italic; }
+    .section-title em.geo { color: var(--accent4); }
+    .section-title em.eco { color: var(--accent3); }
+    .section-intro {
+      font-size: 1rem; color: var(--text-muted); max-width: 640px;
+      font-weight: 300; margin-bottom: 3rem;
+    }
+
+    .divider {
+      border: none; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+
+    /* ====== KPI GRID ====== */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1px; background: var(--border); border: 1px solid var(--border);
+      border-radius: 4px; overflow: hidden; margin-bottom: 4rem;
+    }
+    .kpi-card {
+      background: var(--surface); padding: 2rem 1.5rem;
+      position: relative; transition: background 0.2s;
+    }
+    .kpi-card:hover { background: var(--surface2); }
+    .kpi-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .kpi-card:hover::before { opacity: 1; }
+    .kpi-value {
+      font-family: 'Cormorant Garamond', serif; font-size: 2.8rem;
+      font-weight: 300; color: var(--accent); line-height: 1; display: block;
+    }
+    .kpi-label {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--text-muted);
+      letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.5rem; display: block;
+    }
+    .kpi-desc { font-size: 0.8rem; color: var(--text); margin-top: 0.4rem; }
+
+    /* ====== TWO COL ====== */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+    @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ====== TIMELINE ====== */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0; top: 0.4rem; bottom: 0.4rem;
+      width: 1px; background: linear-gradient(180deg, var(--accent), var(--accent2), transparent);
+    }
+    .timeline-item { position: relative; margin-bottom: 2.5rem; }
+    .timeline-dot {
+      position: absolute; left: -2.35rem; top: 0.35rem; width: 10px; height: 10px;
+      background: var(--accent); border-radius: 50%; box-shadow: 0 0 12px rgba(232,160,74,0.5);
+    }
+    .timeline-year {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      color: var(--accent2); letter-spacing: 0.15em; margin-bottom: 0.3rem;
+    }
+    .timeline-title { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 0.3rem; }
+    .timeline-text { font-size: 0.88rem; color: var(--text-muted); }
+
+    /* ====== DIM CARDS ====== */
+    .dim-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    @media (max-width: 900px) { .dim-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .dim-grid { grid-template-columns: 1fr; } }
+
+    .dim-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      padding: 1.75rem; transition: border-color 0.2s, transform 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .dim-card:hover { border-color: rgba(74,184,232,0.3); transform: translateY(-2px); }
+    .dim-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at top left, var(--glow), transparent 60%);
+      pointer-events: none;
+    }
+    .dim-icon { font-size: 1.6rem; margin-bottom: 0.75rem; }
+    .dim-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: #fff; margin-bottom: 0.5rem; }
+    .dim-text { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+    .dim-tag {
+      display: inline-block; margin-top: 0.75rem;
+      font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--accent2);
+      background: rgba(74,184,232,0.07); border: 1px solid rgba(74,184,232,0.2);
+      padding: 0.15rem 0.5rem; border-radius: 2px; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+
+    /* ====== PORT SECTION ====== */
+    .port-section { background: var(--surface); }
+    .port-pillars {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--border); border: 1px solid var(--border);
+      border-radius: 4px; overflow: hidden; margin-bottom: 3rem;
+    }
+    @media (max-width: 700px) { .port-pillars { grid-template-columns: 1fr; } }
+    .pillar { background: var(--surface2); padding: 2rem; }
+    .pillar-num {
+      font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 300;
+      color: rgba(74,184,232,0.2); line-height: 1; margin-bottom: 0.5rem;
+    }
+    .pillar-title { font-size: 1.1rem; font-weight: 600; color: var(--accent2); margin-bottom: 0.5rem; }
+    .pillar-text { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* ====== GEO SECTION ====== */
+    .geo-section {
+      background: linear-gradient(135deg, #0e0a1a 0%, #130f26 100%);
+      position: relative;
+    }
+    .geo-section::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 55% 60% at 20% 50%, rgba(196,123,232,0.05) 0%, transparent 70%);
+    }
+    .geo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 768px) { .geo-grid { grid-template-columns: 1fr; } }
+    .geo-card {
+      background: var(--surface); border: 1px solid rgba(196,123,232,0.15);
+      border-left: 3px solid var(--accent4); border-radius: 4px; padding: 1.75rem;
+      transition: border-color 0.2s;
+    }
+    .geo-card:hover { border-color: rgba(196,123,232,0.4); }
+    .geo-card h4 {
+      font-size: 1rem; font-weight: 600; color: var(--accent4);
+      margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    }
+    .geo-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.65; }
+    .geo-tag {
+      display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.55rem;
+      color: var(--accent4); background: rgba(196,123,232,0.07);
+      border: 1px solid rgba(196,123,232,0.25); padding: 0.12rem 0.45rem;
+      border-radius: 2px; letter-spacing: 0.1em; text-transform: uppercase; margin-left: 0.5rem;
+    }
+
+    /* ====== ECO SECTION ====== */
+    .eco-section {
+      background: linear-gradient(135deg, #0a1410 0%, #0f1a14 100%);
+      position: relative;
+    }
+    .eco-section::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 55% 60% at 80% 50%, rgba(123,232,160,0.04) 0%, transparent 70%);
+    }
+    .eco-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 768px) { .eco-grid { grid-template-columns: 1fr; } }
+    .eco-card {
+      background: var(--surface); border: 1px solid rgba(123,232,160,0.12);
+      border-left: 3px solid var(--accent3); border-radius: 4px; padding: 1.75rem;
+    }
+    .eco-card h4 {
+      font-size: 1rem; font-weight: 600; color: var(--accent3);
+      margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    }
+    .eco-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.65; }
+    .eco-tag {
+      display: inline-block; font-family: 'DM Mono', monospace; font-size: 0.55rem;
+      color: var(--accent3); background: rgba(123,232,160,0.07);
+      border: 1px solid rgba(123,232,160,0.25); padding: 0.12rem 0.45rem;
+      border-radius: 2px; letter-spacing: 0.1em; text-transform: uppercase; margin-left: 0.5rem;
+    }
+
+    /* ====== STAT BAR ====== */
+    .stat-row {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.9rem 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .stat-label { font-size: 0.85rem; color: var(--text); min-width: 220px; flex-shrink: 0; }
+    .stat-bar-wrap { flex: 1; height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .stat-bar { height: 100%; border-radius: 3px; }
+    .stat-val {
+      font-family: 'DM Mono', monospace; font-size: 0.72rem;
+      color: var(--accent); min-width: 70px; text-align: right;
+    }
+
+    /* ====== BLOCKQUOTE ====== */
+    .blockquote-wrap {
+      border-left: 3px solid var(--accent); padding: 1.5rem 2rem;
+      background: var(--surface); border-radius: 0 4px 4px 0; margin: 2.5rem 0;
+    }
+    .blockquote-wrap.geo { border-left-color: var(--accent4); }
+    .blockquote-wrap.eco { border-left-color: var(--accent3); }
+    blockquote {
+      font-family: 'Cormorant Garamond', serif; font-style: italic;
+      font-size: 1.3rem; color: #fff; line-height: 1.5; margin-bottom: 0.5rem;
+    }
+    cite {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      color: var(--text-muted); letter-spacing: 0.1em; font-style: normal;
+    }
+
+    /* ====== PROSE ====== */
+    .prose p {
+      font-size: 0.95rem; color: var(--text); line-height: 1.8;
+      margin-bottom: 1.25rem; font-weight: 300;
+    }
+    .prose strong { color: #fff; font-weight: 600; }
+
+    /* ====== TABLE ====== */
+    .table-wrap { overflow-x: auto; margin: 2rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    thead tr { background: var(--surface2); border-bottom: 1px solid var(--border); }
+    th {
+      font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--accent2);
+      letter-spacing: 0.12em; text-transform: uppercase; padding: 0.75rem 1rem; text-align: left;
+    }
+    td { padding: 0.75rem 1rem; color: var(--text); border-bottom: 1px solid rgba(255,255,255,0.04); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .status-green { color: var(--accent3); font-family: 'DM Mono', monospace; font-size: 0.7rem; }
+    .status-yellow { color: var(--accent); font-family: 'DM Mono', monospace; font-size: 0.7rem; }
+    .status-blue { color: var(--accent2); font-family: 'DM Mono', monospace; font-size: 0.7rem; }
+
+    /* ====== BIBLIO ====== */
+    .biblio {
+      background: var(--surface); border-radius: 4px;
+      border: 1px solid var(--border); padding: 2.5rem 3rem;
+    }
+    .biblio h3 {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: #fff;
+      margin-bottom: 1.25rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border);
+    }
+    .biblio-list { list-style: none; counter-reset: bib; }
+    .biblio-list li {
+      counter-increment: bib; display: flex; gap: 1rem;
+      padding: 0.9rem 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.83rem; color: var(--text-muted); line-height: 1.65;
+    }
+    .biblio-list li::before {
+      content: counter(bib, decimal-leading-zero);
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      color: var(--accent); min-width: 2rem; padding-top: 0.1rem; flex-shrink: 0;
+    }
+    .biblio-list li a { color: var(--accent2); text-decoration: none; word-break: break-all; }
+    .biblio-list li a:hover { text-decoration: underline; }
+    .biblio-list li em { color: var(--text); }
+
+    /* ====== FOOTER ====== */
+    footer {
+      padding: 3rem 5%; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+    footer p { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--text-muted); letter-spacing: 0.1em; }
+
+    /* ====== ANIMATIONS ====== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-logo">Valencia Smart City — Informe Académico</div>
+  <nav>
+    <ul class="topbar-nav">
+      <li><a href="#overview">Contexto</a></li>
+      <li><a href="#vlci">VLCi</a></li>
+      <li><a href="#puerto">Puerto</a></li>
+      <li><a href="#geopolitica">Geopolítica</a></li>
+      <li><a href="#geoeco">Geografía Econ.-Pol.</a></li>
+      <li><a href="#marco">Marco Teórico</a></li>
+      <li><a href="#fuentes">Referencias</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="overview">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div style="position:relative; z-index:1;">
+    <div class="hero-badge">Caso de Estudio · Smart City</div>
+    <h1><em>Valencia</em> como modelo de Smart City</h1>
+    <p class="hero-sub">Un análisis académico de la transformación digital de Valencia: desde la plataforma VLCi hasta el puerto inteligente, pasando por su posición geopolítica y su geografía económico-política como factores estructurantes del modelo.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><label>Enfoque</label><span>Smart City · Logística · Puerto · Geopolítica</span></div>
+      <div class="hero-meta-item"><label>Periodo analizado</label><span>2008 – 2026</span></div>
+      <div class="hero-meta-item"><label>Población</label><span>~800.000 habitantes</span></div>
+      <div class="hero-meta-item"><label>Certificación</label><span>ISO 37120 — Nivel Platino</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- SECCIÓN 01: CONTEXTO -->
+<section>
+  <div class="container">
+    <p class="section-label">01 — Contexto</p>
+    <h2 class="section-title">Valencia en el panorama europeo de <em>Smart Cities</em></h2>
+    <p class="section-intro">Tercera ciudad española por población, Valencia ha construido en una década uno de los ecosistemas de gobernanza inteligente más completos de Europa, convirtiéndose en un referente internacional.</p>
+
+    <div class="kpi-grid reveal">
+      <div class="kpi-card">
+        <span class="kpi-value">2013</span>
+        <span class="kpi-label">Año de lanzamiento VLCi</span>
+        <span class="kpi-desc">Primera plataforma FIWARE compliant en España</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value">350</span>
+        <span class="kpi-label">Indicadores monitorizados</span>
+        <span class="kpi-desc">Tráfico, energía, medio ambiente, residuos y seguridad</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value">194</span>
+        <span class="kpi-label">Edificios Smart (Conecta VLCi)</span>
+        <span class="kpi-desc">Mercados, colegios, instalaciones deportivas, museos</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value">12</span>
+        <span class="kpi-label">Subproyectos Impulso VLCi</span>
+        <span class="kpi-desc">Cofinanciados por el Ayuntamiento, el Estado y el FEDER</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value">2024</span>
+        <span class="kpi-label">Capital Verde Europea</span>
+        <span class="kpi-desc">Reconocimiento de la UE a la sostenibilidad urbana</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value">Platino</span>
+        <span class="kpi-label">ISO 37120</span>
+        <span class="kpi-desc">Nivel máximo de certificación para ciudades sostenibles</span>
+      </div>
+    </div>
+
+    <div class="two-col reveal">
+      <div class="prose">
+        <p>Valencia inició su camino hacia la smart city en <strong>2008</strong> con el Plan Director de eGobierno, que evolucionó en 2013 hacia una estrategia estructurada de ciudad inteligente. El proyecto, liderado por el Ayuntamiento de València y la Fundación InnDEA a través de Las Naves, posiciona a la ciudad como laboratorio urbano abierto a escala mediterránea.</p>
+        <p>El enfoque valenciano se distingue por la <strong>centralidad de la gobernanza de los datos</strong>: la plataforma VLCi actúa como sistema nervioso urbano, recogiendo información de sensores físicos, sistemas de información municipales, aplicaciones ciudadanas y fuentes abiertas. Este modelo ha sido adoptado como referencia por la UIT y por ONU-Hábitat.</p>
+        <p>En 2018 se puso en marcha <strong>Impulso VLCi</strong>, un programa cofinanciado por el FEDER y el Ministerio de Agenda Digital, compuesto por 12 subproyectos centrados en eficiencia, sostenibilidad, datos abiertos y participación ciudadana. En 2021, Valencia fue seleccionada como uno de los tres <strong>AI Superhubs europeos</strong> para smart cities en el marco del proyecto CitCom.</p>
+      </div>
+      <div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">2008</div>
+            <div class="timeline-title">Plan Director de eGobierno</div>
+            <div class="timeline-text">Base de la digitalización municipal y de la posterior estrategia smart city.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">2013</div>
+            <div class="timeline-title">Lanzamiento de la Estrategia Smart City VLCi</div>
+            <div class="timeline-text">Primera plataforma FIWARE-compliant en España, con 350 indicadores urbanos y arquitectura cloud.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">2018</div>
+            <div class="timeline-title">Impulso VLCi — 12 subproyectos FEDER</div>
+            <div class="timeline-text">Aparcamiento inteligente, gestión de residuos, movilidad sostenible y participación ciudadana.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">2021</div>
+            <div class="timeline-title">AI Superhub CitCom & Conecta VLCi</div>
+            <div class="timeline-text">Hub europeo de IA aplicada a smart cities; 194 edificios municipales inteligentes en funcionamiento.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">2024</div>
+            <div class="timeline-title">Capital Verde Europea</div>
+            <div class="timeline-text">Reconocimiento UE; integración entre estrategia smart city y transición ecológica.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:var(--accent2); box-shadow: 0 0 12px rgba(74,184,232,0.5);"></div>
+            <div class="timeline-year">2025–2035</div>
+            <div class="timeline-title">Estrategia 2035 — IA, Puerto Verde, Clúster Logístico</div>
+            <div class="timeline-text">Gemelo digital urbano, hub ferroviario Sagunto, gigafactoría PowerCo, 40 M€ en digitalización portuaria.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- SECCIÓN 02: PLATAFORMA VLCi -->
+<section id="vlci">
+  <div class="container">
+    <p class="section-label">02 — Arquitectura Digital</p>
+    <h2 class="section-title">La plataforma <em>VLCi</em></h2>
+    <p class="section-intro">El sistema nervioso digital de la ciudad: una infraestructura FIWARE que integra datos en tiempo real procedentes de fuentes heterogéneas para apoyar la gobernanza urbana.</p>
+
+    <div class="blockquote-wrap reveal">
+      <blockquote>"La plataforma VLCi es un sistema avanzado de almacenamiento y computación que permite recopilar en un único repositorio grandes cantidades de información procedentes de múltiples fuentes, habilitando análisis de Big Data para apoyar a los gestores municipales en la toma de decisiones."</blockquote>
+      <cite>— Ayuntamiento de València / Fundación InnDEA, Documentación de la Plataforma Smart City (2017)</cite>
+    </div>
+
+    <div class="dim-grid reveal">
+      <div class="dim-card">
+        <div class="dim-icon">📡</div>
+        <div class="dim-title">Adquisición de Datos</div>
+        <div class="dim-text">Sensores físicos, smartphones, sistemas de información municipales (control de tráfico, alumbrado, calidad del aire, residuos, meteorología). Datos en tiempo real y en lote.</div>
+        <span class="dim-tag">IoT · Sensores</span>
+      </div>
+      <div class="dim-card">
+        <div class="dim-icon">⚡</div>
+        <div class="dim-title">Distribución y Almacenamiento</div>
+        <div class="dim-text">Arquitectura cloud FIWARE; gestión de grandes volúmenes multifuente con herramientas Big Data para análisis estadístico y predictivo en tiempo real.</div>
+        <span class="dim-tag">FIWARE · Cloud</span>
+      </div>
+      <div class="dim-card">
+        <div class="dim-icon">📊</div>
+        <div class="dim-title">Paneles de Control y Datos Abiertos</div>
+        <div class="dim-text">Cuadros de mando operativos para gestores municipales; portal Open Data para ciudadanos, investigadores y desarrolladores. Informes automáticos sobre KPI urbanos.</div>
+        <span class="dim-tag">Transparencia · Gov</span>
+      </div>
+      <div class="dim-card">
+        <div class="dim-icon">🏛️</div>
+        <div class="dim-title">Conecta VLCi — Edificios Inteligentes</div>
+        <div class="dim-text">194 instalaciones municipales (instalaciones deportivas, museos, mercados, colegios) dotadas de sensores ambientales y monitorización energética e hídrica integrada.</div>
+        <span class="dim-tag">Edificios Inteligentes</span>
+      </div>
+      <div class="dim-card">
+        <div class="dim-icon">🚗</div>
+        <div class="dim-title">Movilidad y Aparcamiento Inteligente</div>
+        <div class="dim-text">Integración con el Plan de Movilidad Urbana Sostenible (PMUS). Aparcamiento inteligente, información de tráfico en tiempo real, optimización del transporte público y fomento de la movilidad activa.</div>
+        <span class="dim-tag">PMUS · Movilidad</span>
+      </div>
+      <div class="dim-card">
+        <div class="dim-icon">🧠</div>
+        <div class="dim-title">AI Superhub — CitCom</div>
+        <div class="dim-text">Valencia es uno de los tres hubs europeos de IA aplicada a smart cities (CitCom). Experimentación de soluciones de IA para la gestión urbana, el tráfico y los servicios al ciudadano.</div>
+        <span class="dim-tag">IA · Innovación</span>
+      </div>
+    </div>
+
+    <div class="prose reveal" style="margin-top: 2rem;">
+      <p>La plataforma VLCi se estructura en torno a tres tipologías de indicadores: <strong>indicadores de ciudad</strong> (información socioeconómica estratégica), <strong>indicadores ciudadanos</strong> (percepción y satisfacción con los servicios) e <strong>indicadores de gestión de los servicios municipales</strong>. Esta tripartición refleja un enfoque holístico que combina eficiencia operativa, rendición de cuentas y orientación hacia la calidad de vida.</p>
+      <p>El modelo valenciano ha sido estudiado por la <strong>UIT (Unión Internacional de Telecomunicaciones)</strong> en el marco de los indicadores U4SSC para ciudades inteligentes y sostenibles, y ha obtenido la certificación <strong>ISO 37120 en nivel Platino</strong>, el máximo posible. Estos reconocimientos posicionan a Valencia no solo como un caso de éxito nacional, sino como <strong>referente internacional</strong> para ciudades de tamaño medio que deseen construir una infraestructura inteligente escalable y abierta.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- SECCIÓN 03: PUERTO -->
+<section class="port-section" id="puerto">
+  <div class="container">
+    <p class="section-label">03 — Logística e Infraestructura Portuaria</p>
+    <h2 class="section-title">El Puerto de Valencia como <em>Puerto Inteligente</em></h2>
+    <p class="section-intro">El puerto de Valencia —entre los diez primeros de Europa por tráfico de contenedores— es el motor logístico y económico de la smart city, con su propia estrategia digital hasta 2035.</p>
+
+    <div class="port-pillars reveal">
+      <div class="pillar">
+        <div class="pillar-num">01</div>
+        <div class="pillar-title">Conectividad</div>
+        <div class="pillar-text">ValenciaportPCS: uno de los primeros Port Community System del mundo, compartido por más de 1.000 empresas. Integración de blockchain y big data para la transparencia de la cadena de suministro y la lógica de "puertos sin papel". Puesto 21 en el UNCTAD Liner Shipping Connectivity Index.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02</div>
+        <div class="pillar-title">Eficiencia Operativa</div>
+        <div class="pillar-text">Cadena logística intermodal y sincronomodal; automatización de procesos; red 5G interna. Más de 200 proyectos de I+D+I desarrollados. La APV invertirá 40 M€ en digitalización (2025–2035), con énfasis en gemelo digital, redes 6G y ciberseguridad.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03</div>
+        <div class="pillar-title">Responsabilidad y Territorio</div>
+        <div class="pillar-text">Objetivo de cero emisiones en 2030. La Marina de Valencia como living lab urbano. PORTS 4.0: 6,75 M€ para startups de innovación portuaria. Parc Sagunto II: gigafactoría PowerCo (Volkswagen) operativa en 2026.</div>
+      </div>
+    </div>
+
+    <div class="two-col reveal">
+      <div>
+        <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.6rem; color:#fff; margin-bottom:1rem;">Puerto y Ciudad: un ecosistema integrado</h3>
+        <div class="prose">
+          <p>El puerto de Valencia es un <strong>nodo estructural del ecosistema urbano inteligente</strong>. El frente marítimo —regenerado a través de La Marina de Valencia— es un ejemplo de gobernanza experimental que transformó una zona ex industrial en un espacio híbrido de innovación, cultura y economía azul, coherente con la estrategia de Capital Verde Europea 2024.</p>
+          <p>La <strong>hoja de ruta hasta 2035</strong>, elaborada junto a Maritime & Transport Business Solutions, responde a cinco megatendencias identificadas por la Fundación Valenciaport: inestabilidad geopolítica, sostenibilidad obligatoria, digitalización intensiva, resiliencia en las cadenas logísticas y ciberseguridad como ventaja competitiva. El objetivo es alcanzar el <strong>45 % del tráfico nacional de contenedores</strong> de importación y exportación, cinco puntos más que la cuota actual.</p>
+          <p>La <strong>Comunitat Valenciana creará un gran clúster logístico</strong> que integrará el puerto de Valencia, la futura estación intermodal de Sagunto (98 M€ de inversión de la Generalitat) y el Corredor Mediterráneo, con el ferrocarril como eje: su cuota de carga deberá pasar del 7 % actual al 17 % en 2035.</p>
+        </div>
+      </div>
+      <div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tecnología / Proyecto</th>
+                <th>Ámbito</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>ValenciaportPCS</td><td>Port Community System, supply chain</td><td class="status-green">● ACTIVO</td></tr>
+              <tr><td>Blockchain + Big Data</td><td>Transparencia logística, trazabilidad</td><td class="status-green">● ACTIVO</td></tr>
+              <tr><td>Red 5G Portuaria</td><td>Conectividad IoT interna, automatización</td><td class="status-green">● ACTIVO</td></tr>
+              <tr><td>PORTS 4.0 (6,75 M€)</td><td>Open innovation, startups logística-puerto</td><td class="status-yellow">◑ EN CURSO</td></tr>
+              <tr><td>ATHENA (Horizonte Europa)</td><td>Ciberseguridad escalable, CRA/NIS2</td><td class="status-yellow">◑ EN CURSO</td></tr>
+              <tr><td>CUSTOMAI</td><td>IA para controles aduaneros de la UE</td><td class="status-yellow">◑ EN CURSO</td></tr>
+              <tr><td>Gemelo Digital Portuario</td><td>Simulación operativa, flujos logísticos</td><td class="status-blue">○ EN DESARROLLO</td></tr>
+              <tr><td>H2PORTS / Valle del Hidrógeno</td><td>Combustibles alternativos, transición energética</td><td class="status-yellow">◑ EN CURSO</td></tr>
+              <tr><td>PowerCo — Parc Sagunto II</td><td>Gigafactoría baterías eléctricas (Volkswagen)</td><td class="status-blue">○ 2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- SECCIÓN 04: GEOPOLÍTICA -->
+<section class="geo-section" id="geopolitica">
+  <div class="container" style="position:relative;">
+    <p class="section-label geo">04 — Análisis Geopolítico</p>
+    <h2 class="section-title">Valencia y el Puerto en el contexto <em class="geo">Geopolítico</em></h2>
+    <p class="section-intro">La posición de Valencia en el Mediterráneo occidental no es solo una ventaja logística: es un activo geopolítico de primer orden en un escenario global marcado por la multipolarización, el proteccionismo y la reconfiguración de las cadenas de suministro.</p>
+
+    <div class="blockquote-wrap geo reveal">
+      <blockquote>"La inestabilidad geopolítica provoca shocks disruptivos que derivan en una espiral de proteccionismo. Las relaciones comerciales cambiarán en los próximos diez años y el puerto de Valencia debe responder con cadenas resilientes y soluciones flexibles."</blockquote>
+      <cite>— Amparo Mestre, Directora de Inteligencia de Mercado, Fundación Valenciaport (2025)</cite>
+    </div>
+
+    <div class="geo-grid reveal">
+
+      <div class="geo-card">
+        <h4>🌊 Nodo Geoestratégico del Mediterráneo Occidental <span class="geo-tag">POSICIÓN</span></h4>
+        <p>El puerto de Valencia ocupa el punto geoestratégico de mayor valor del sur de la UE: equidistante entre el Canal de Suez y el Estrecho de Gibraltar, es el <strong>mejor enlace con las principales líneas regulares desde América, la cuenca mediterránea y el Oriente asiático</strong>. Esta posición lo sitúa en el puesto 21 del UNCTAD Liner Shipping Connectivity Index y como primer puerto español en conexiones internacionales.</p>
+      </div>
+
+      <div class="geo-card">
+        <h4>⚠️ Disrupciones Globales: Mar Rojo y Aranceles <span class="geo-tag">RIESGO</span></h4>
+        <p>Los conflictos en el Mar Rojo y el Estrecho de Ormuz están alterando el mapa del comercio marítimo global, encareciendo los costes logísticos y generando desvíos de rutas. En paralelo, los ananceles proteccionistas de la administración Trump y la espiral de proteccionismo bilateral UE-China obligan a redefinir las estrategias de compra globales. Valencia, como nodo crítico en la ruta Asia-Europa, está en el centro de esta reconfiguración.</p>
+      </div>
+
+      <div class="geo-card">
+        <h4>🛤️ El Corredor Mediterráneo como eje de poder europeo <span class="geo-tag">OPORTUNIDAD</span></h4>
+        <p>El Corredor Mediterráneo —infraestructura ferroviaria prioritaria de la Red TEN-T europea— convierte a Valencia en el punto de entrada y salida de la principal ruta logística entre la Península Ibérica y el centro-norte de Europa. El Arco Mediterráneo concentra el <strong>46 % del PIB español, el 47 % de la población y el 55 % del movimiento de mercancías</strong>. Completar el corredor es una decisión de política geoeconómica que redefine el poder territorial del sur de Europa.</p>
+      </div>
+
+      <div class="geo-card">
+        <h4>🤝 Rivalidad y cooperación portuaria mediterránea <span class="geo-tag">COMPETENCIA</span></h4>
+        <p>Valencia compite con Barcelona, Algeciras y, a escala mediterránea, con Marsella, Génova, Pireo (hub chino de COSCO) y Tánger Med. La <strong>influencia china en el puerto del Pireo</strong> es un factor geopolítico relevante para el reposicionamiento de las rutas Asia-Europa. Al mismo tiempo, la cooperación con Portugal —especialmente con el puerto de Sines, en auge como hub atlántico— y la coordinación ibérica emergen como respuesta estratégica ante la fragmentación del sistema portuario europeo.</p>
+      </div>
+
+      <div class="geo-card">
+        <h4>🌍 Valencia como sede del Foro Mundial de Ciudades Portuarias <span class="geo-tag">DIPLOMACIA URBANA</span></h4>
+        <p>En 2025, Valencia fue designada sede del <strong>Foro Mundial de Ciudades y Plataformas Logísticas</strong>, evento que reúne a administraciones locales, gobiernos, empresas y académicos para debatir la integración de plataformas logísticas en el desarrollo portuario y urbano. Esta elección es una señal de reconocimiento internacional del modelo valenciano de ciudad portuaria inteligente y refuerza el <em>soft power</em> de la ciudad en la gobernanza global del transporte marítimo.</p>
+      </div>
+
+      <div class="geo-card">
+        <h4>🔗 Resiliencia de las cadenas de suministro y nearshoring <span class="geo-tag">TENDENCIA</span></h4>
+        <p>La pandemia de COVID-19 y las crisis geopolíticas sucesivas han acelerado el <strong>nearshoring</strong> y el <em>friendshoring</em>: el traslado de capacidades productivas desde Asia a Europa del Sur y el Norte de África. Valencia —con su puerto, su Corredor Mediterráneo y su ecosistema logístico— es uno de los principales candidatos a beneficiarse de este reequilibrio, atrayendo inversión industrial y plataformas de distribución regional. La gigafactoría de baterías PowerCo en Sagunto es el primer ejemplo tangible de esta tendencia.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- SECCIÓN 05: GEOGRAFÍA ECONÓMICO-POLÍTICA -->
+<section class="eco-section" id="geoeco">
+  <div class="container" style="position:relative;">
+    <p class="section-label eco">05 — Geografía Económico-Política</p>
+    <h2 class="section-title">Territorio, economía y poder: <em class="eco">la dimensión económico-política de Valencia</em></h2>
+    <p class="section-intro">La smart city valenciana no surge en el vacío: es el producto de una geografía económica específica donde el puerto, el territorio y las infraestructuras actúan como factores de producción del modelo urbano inteligente.</p>
+
+    <div class="blockquote-wrap eco reveal">
+      <blockquote>"Por cada euro generado en el entorno portuario, la economía de la Comunitat Valenciana produce 3,3 euros adicionales. Por cada empleo portuario, se crean cinco más en las tres provincias valencianas."</blockquote>
+      <cite>— AFI / Prometeia, Estudio de Impacto Económico y Social de Valenciaport (2019, presentado 2023)</cite>
+    </div>
+
+    <!-- Barras de datos económicos -->
+    <div class="reveal" style="background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 2rem 2.5rem; margin-bottom: 3rem;">
+      <p style="font-family:'DM Mono',monospace; font-size:0.62rem; color:var(--accent3); letter-spacing:0.15em; text-transform:uppercase; margin-bottom:1.5rem;">Indicadores de Impacto Económico · Valenciaport y la Comunitat</p>
+
+      <div class="stat-row">
+        <span class="stat-label">VAB generado por el puerto (% PIB Comunitat)</span>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:60%; background: linear-gradient(90deg, var(--accent3), rgba(123,232,160,0.3));"></div></div>
+        <span class="stat-val">3,07 %</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Empleo generado (% total autonómico)</span>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:50%; background: linear-gradient(90deg, var(--accent3), rgba(123,232,160,0.3));"></div></div>
+        <span class="stat-val">2,5 % (~50.000)</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Multiplicador económico (€ adicionales por € portuario)</span>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:66%; background: linear-gradient(90deg, var(--accent), rgba(232,160,74,0.3));"></div></div>
+        <span class="stat-val">×3,3</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Ingresos fiscales generados al año</span>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:45%; background: linear-gradient(90deg, var(--accent2), rgba(74,184,232,0.3));"></div></div>
+        <span class="stat-val">227 M€</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Exportaciones de la C. Valenciana (% PIB regional)</span>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:55%; background: linear-gradient(90deg, var(--accent4), rgba(196,123,232,0.3));"></div></div>
+        <span class="stat-val">27,3 %</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Peso del Arco Mediterráneo en el PIB nacional</span>
+        <div class="stat-bar-wrap"><div class="stat-bar" style="width:92%; background: linear-gradient(90deg, var(--accent3), rgba(123,232,160,0.3));"></div></div>
+        <span class="stat-val">46 %</span>
+      </div>
+    </div>
+
+    <div class="eco-grid reveal">
+
+      <div class="eco-card">
+        <h4>🗺️ Posición Geográfica como Ventaja Estructural <span class="eco-tag">GEOGRAFÍA</span></h4>
+        <p>Valencia ocupa el centro del <strong>Arco Mediterráneo español</strong>, que concentra el 46 % del PIB nacional, el 47 % de la población y la mitad de la producción industrial. Esta posición no es accidental: la planicie costera valenciana, la red hídrica y el clima han favorecido históricamente la agricultura de exportación (cítricos, hortalizas), la industria cerámica y el comercio marítimo, creando las condiciones materiales sobre las que se asienta hoy la economía inteligente.</p>
+      </div>
+
+      <div class="eco-card">
+        <h4>🏭 Hinterland Industrial y Exportador <span class="eco-tag">ECONOMÍA</span></h4>
+        <p>La Comunitat Valenciana es la <strong>cuarta región española por PIB</strong> (9,3 % del total nacional) y presenta una elevada orientación exportadora: las exportaciones de bienes representan el 27,3 % del PIB regional, superiores a la media española. Los principales sectores son agroalimentario (23,9 %), químico (13,5 %) y automoción (13,1 %). El puerto actúa como salida privilegiada de este hinterland, vinculando el modelo smart city con la estructura productiva territorial.</p>
+      </div>
+
+      <div class="eco-card">
+        <h4>🚂 Corredor Mediterráneo: infraestructura como política <span class="eco-tag">INFRAESTRUCTURA</span></h4>
+        <p>El Corredor Mediterráneo es la infraestructura ferroviaria de alta capacidad que conecta Algeciras con la frontera francesa, pasando por Valencia. Su finalización es una decisión de <strong>política económica territorial</strong> que determinará la capacidad de Valencia para retener flujos de mercancías frente a los puertos atlánticos. La estrategia portuaria 2035 prevé triplicar la cuota del ferrocarril en el transporte de contenedores: del 7 % al 17 %.</p>
+      </div>
+
+      <div class="eco-card">
+        <h4>🔋 Industrialización Verde: PowerCo y el Valle del Hidrógeno <span class="eco-tag">REINDUSTRIALIZACIÓN</span></h4>
+        <p>La llegada de la <strong>gigafactoría de baterías PowerCo (Volkswagen) a Parc Sagunto</strong>, con obras previstas para 2026, representa la mayor inversión industrial de la historia de la Comunitat Valenciana. En paralelo, el desarrollo del Valle del Hidrógeno en Sagunto y la planta de combustibles renovables en el recinto portuario configuran un nuevo clúster de economía verde que ancla la transición energética al territorio valenciano y redefine su mapa económico-político.</p>
+      </div>
+
+      <div class="eco-card">
+        <h4>🌊 La DANA de 2024: resiliencia territorial y smart city <span class="eco-tag">RESILIENCIA</span></h4>
+        <p>La catástrofe climática de la DANA del 29 de octubre de 2024 —que afectó a 75 municipios, con pérdidas estimadas superiores al 11 % del PIB provincial— puso a prueba la resiliencia del sistema urbano valenciano. La provincia de Valencia aporta el <strong>5 % del PIB nacional</strong> y el 53 % del PIB autonómico. La crisis evidenció tanto las vulnerabilidades de un territorio altamente urbanizado como el potencial de las plataformas de datos urbanos (VLCi) para el monitoreo de emergencias y la coordinación de la recuperación.</p>
+      </div>
+
+      <div class="eco-card">
+        <h4>💼 Gobernanza Multinivel: ciudad, región, Estado, UE <span class="eco-tag">POLÍTICA</span></h4>
+        <p>El modelo smart city valenciano es inseparable de una <strong>gobernanza multinivel</strong> que articula Ayuntamiento, Generalitat Valenciana, Gobierno central y Comisión Europea. Los fondos FEDER (Impulso VLCi), el programa Horizonte Europa (ATHENA, CitCom), los fondos de recuperación post-DANA y las políticas del Corredor Mediterráneo TEN-T constituyen la arquitectura financiero-política que hace posible la smart city. Comprender Valencia como modelo exige analizar esta geometría institucional.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- SECCIÓN 06: MARCO TEÓRICO GIFFINGER -->
+<section id="marco">
+  <div class="container">
+    <p class="section-label">06 — Marco Teórico</p>
+    <h2 class="section-title">Valencia en el modelo <em>Giffinger</em></h2>
+    <p class="section-intro">Aplicación del framework de 6 dimensiones (Giffinger et al., 2007) al caso Valencia, como instrumento de posicionamiento comparativo e integración de las dimensiones geopolítica y económico-política.</p>
+
+    <div class="table-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Dimensión</th>
+            <th>Características clave</th>
+            <th>Aplicación en Valencia</th>
+            <th>Valoración</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Smart Economy</strong></td>
+            <td>Innovación, productividad, internacionalización</td>
+            <td>Puerto hub logístico (3 % PIB CV); Opentop; PORTS 4.0; PowerCo Sagunto; corredor exportador</td>
+            <td class="status-green">● MUY ALTA</td>
+          </tr>
+          <tr>
+            <td><strong>Smart People</strong></td>
+            <td>Capital humano, participación, creatividad</td>
+            <td>Open Data, app Valencia, participación ciudadana (Impulso VLCi), formación portuaria, hackathones</td>
+            <td class="status-green">● ALTA</td>
+          </tr>
+          <tr>
+            <td><strong>Smart Governance</strong></td>
+            <td>Participación, servicios públicos, transparencia</td>
+            <td>VLCi, paneles de control municipales, InnDEA, ISO 37120 Platino, UIT U4SSC, gobernanza multinivel</td>
+            <td class="status-green">● MUY ALTA</td>
+          </tr>
+          <tr>
+            <td><strong>Smart Mobility</strong></td>
+            <td>Transportes, infraestructuras TIC, logística</td>
+            <td>PMUS, aparcamiento inteligente, transporte público integrado, Corredor Mediterráneo, ValenciaportPCS, 5G</td>
+            <td class="status-green">● MUY ALTA</td>
+          </tr>
+          <tr>
+            <td><strong>Smart Environment</strong></td>
+            <td>Recursos naturales, gestión medioambiental</td>
+            <td>Capital Verde Europea 2024, H2PORTS, Valle del Hidrógeno, objetivo cero emisiones 2030, sensores aire</td>
+            <td class="status-green">● ALTA</td>
+          </tr>
+          <tr>
+            <td><strong>Smart Living</strong></td>
+            <td>Calidad de vida, cohesión social, seguridad</td>
+            <td>Conecta VLCi (museos, deporte, mercados), La Marina de Valencia, gestión de eventos, post-DANA</td>
+            <td class="status-yellow">◑ MEDIA-ALTA</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose reveal" style="margin-top: 2rem;">
+      <p>La aplicación del modelo Giffinger al caso Valencia revela una ciudad con un perfil <strong>sustancialmente equilibrado y en mejora constante</strong>, con excelencias en las dimensiones de Governance, Mobility y Economy. La integración de las dimensiones geopolítica y económico-política —no presentes en el modelo original de 2007— permite una lectura más completa del caso: Valencia no es solo una ciudad inteligente por sus plataformas tecnológicas, sino por la <strong>coherencia entre su posición territorial, su estructura económica y su modelo de gobernanza de datos</strong>. El reto emergente en la dimensión Smart Living —garantizar que los beneficios de la infraestructura digital sean inclusivos y que la resiliencia post-DANA se integre en la estrategia smart— es el principal desafío político del modelo.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- SECCIÓN 07: REFERENCIAS BIBLIOGRÁFICAS APA -->
+<section id="fuentes" style="padding-bottom: 4rem;">
+  <div class="container">
+    <p class="section-label">07 — Referencias Bibliográficas</p>
+    <h2 class="section-title">Fuentes y <em>Literatura</em></h2>
+    <p class="section-intro">Selección de fuentes primarias, institucionales y académicas en formato APA (7.ª edición) que sustentan el presente caso de estudio.</p>
+
+    <div class="biblio reveal">
+
+      <h3>A · Fuentes Institucionales — Smart City Valencia</h3>
+      <ol class="biblio-list">
+        <li>Ayuntamiento de València / Smart City Office. (2024). <em>VLCi Smart City Platform.</em> Oficina Smart City de València. <a href="https://smartcity.valencia.es/vlci/vlci-platform/" target="_blank">https://smartcity.valencia.es/vlci/vlci-platform/</a></li>
+        <li>Ajuntament de València / InnDEA – Las Naves. (2017). <em>Valencia: Smart City</em> [Documento estratégico PDF]. Fundación InnDEA. <a href="https://www.ivie.es/wp-content/uploads/2017/07/SMART-CITY_eng_InnDea_LasNaves.pdf" target="_blank">https://www.ivie.es/wp-content/uploads/2017/07/SMART-CITY_eng_InnDea_LasNaves.pdf</a></li>
+        <li>Ayuntamiento de València. (s.f.). <em>Conecta VLCi: 194 smart buildings and municipal facilities.</em> Smart City Office. <a href="https://smartcity.valencia.es/portfolio/connecta-vlci-smart-buildings/" target="_blank">https://smartcity.valencia.es/portfolio/connecta-vlci-smart-buildings/</a></li>
+        <li>Eurocities. (2023). <em>Valencia invests to become a smart city</em> [Impulso VLCi, 12 subproyectos FEDER]. <a href="https://eurocities.eu/stories/valencia-invests-to-become-a-smart-city/" target="_blank">https://eurocities.eu/stories/valencia-invests-to-become-a-smart-city/</a></li>
+        <li>SMACITE (Programa Erasmus+). (2023). <em>A closer approach to the Smart City Office of Valencia City Council.</em> <a href="https://www.smacite.eu/en/dissemination/posts/105-a-closer-approach-to-the-smart-city-office-of-valencia-city-council" target="_blank">https://www.smacite.eu/en/dissemination/posts/105-a-closer-approach-to-the-smart-city-office-of-valencia-city-council</a></li>
+        <li>Urban Mobility Observatory, Comisión Europea. (s.f.). <em>Valencia: using smart city solutions to deliver on its SUMP</em> [Caso de estudio]. DG MOVE. <a href="https://urban-mobility-observatory.transport.ec.europa.eu/resources/case-studies/valencia-using-smart-city-solutions-deliver-its-sump_en" target="_blank">https://urban-mobility-observatory.transport.ec.europa.eu/resources/case-studies/</a></li>
+        <li>Navarro, Á. (2025, enero). <em>From sensors to sense: Building Valencia's urban nervous system</em> [Conferencia plenaria]. IoT Sparks 2025. <a href="https://www.youtube.com/watch?v=hmatkJT8FoY" target="_blank">https://www.youtube.com/watch?v=hmatkJT8FoY</a></li>
+      </ol>
+
+      <h3 style="margin-top: 2.5rem;">B · Puerto de Valencia, Logística y Geopolítica</h3>
+      <ol class="biblio-list">
+        <li>Autoridad Portuaria de Valencia. (2025, julio). <em>Plan Estratégico Valenciaport 2035.</em> <a href="https://www.valenciaport.com/autoridad-portuaria/sobre-valencia-port/plan-estrategico/" target="_blank">https://www.valenciaport.com/autoridad-portuaria/sobre-valencia-port/plan-estrategico/</a></li>
+        <li>Valenciaport / APV. (2021). <em>Valenciaport presents its Smart Ports 2030 strategy in London.</em> <a href="https://www.valenciaport.com/en/valenciaport-presents-its-smart-ports-2030-strategy-in-london/" target="_blank">https://www.valenciaport.com/en/valenciaport-presents-its-smart-ports-2030-strategy-in-london/</a></li>
+        <li>Valenciaport / APV. (2023). <em>Valenciaport genera 50.000 empleos.</em> <a href="https://www.valenciaport.com/valenciaport-genera-50-000-empleos/" target="_blank">https://www.valenciaport.com/valenciaport-genera-50-000-empleos/</a></li>
+        <li>Valenciaport / APV. (s.f.). <em>Impacto económico de Valenciaport.</em> [Estudio AFI/Prometeia, metodología Input-Output]. <a href="https://www.valenciaport.com/datos/impacto-economico/" target="_blank">https://www.valenciaport.com/datos/impacto-economico/</a></li>
+        <li>Valenciaport / APV. (2024, septiembre). <em>València será sede en 2025 del Foro Mundial de Ciudades y Plataformas Logísticas.</em> <a href="https://www.valenciaport.com/valencia-sera-sede-en-2025-del-foro-mundial-de-ciudades-y-plataformas-logisticas/" target="_blank">https://www.valenciaport.com/valencia-sera-sede-en-2025-del-foro-mundial-de-ciudades-y-plataformas-logisticas/</a></li>
+        <li>Fundación Valenciaport. (2025, noviembre). <em>Fundación Valenciaport presents its Strategic Plan 2025–2030.</em> <a href="https://www.fundacion.valenciaport.com/en/news-events/2025/11/fundacion-valenciaport-presents-its-strategic-plan-2025-2030/" target="_blank">https://www.fundacion.valenciaport.com/en/news-events/2025/11/</a></li>
+        <li>Fundación Valenciaport. (2025, octubre). <em>Fundación Valenciaport will strengthen port cybersecurity with the European ATHENA project.</em> <a href="https://www.fundacion.valenciaport.com/en/news-events/2025/10/fundacion-valenciaport-will-strengthen-port-cybersecurity-with-the-european-athena-project/" target="_blank">https://www.fundacion.valenciaport.com/en/news-events/2025/10/</a></li>
+        <li>Port Technology International. (2021). <em>Valenciaport unveils green and digital 2030 plan.</em> <a href="https://www.porttechnology.org/news/valenciaport-unveils-green-and-digital-2030-plan/" target="_blank">https://www.porttechnology.org/news/valenciaport-unveils-green-and-digital-2030-plan/</a></li>
+        <li>Cointelegraph. (2018, febrero). <em>Spanish city of Valencia to create 'Smart Port' using blockchain, big data.</em> <a href="https://cointelegraph.com/news/spanish-city-of-valencia-to-create-smart-port-using-blockchain-big-data" target="_blank">https://cointelegraph.com/news/spanish-city-of-valencia-to-create-smart-port-using-blockchain-big-data</a></li>
+      </ol>
+
+      <h3 style="margin-top: 2.5rem;">C · Geografía Económica y Contexto Regional</h3>
+      <ol class="biblio-list">
+        <li>CaixaBank Research. (2025). <em>Situación Comunitat Valenciana. Primer semestre de 2025.</em> CaixaBank. <a href="https://www.caixabankresearch.com/es/publicaciones/fichas-comunidades-autonomas/comunitat-valenciana" target="_blank">https://www.caixabankresearch.com/es/publicaciones/fichas-comunidades-autonomas/comunitat-valenciana</a></li>
+        <li>BBVA Research. (2025). <em>Situación Comunitat Valenciana. Primer semestre de 2025.</em> BBVA. <a href="https://www.bbvaresearch.com/publicaciones/espana-situacion-comunitat-valenciana-primer-semestre-de-2025/" target="_blank">https://www.bbvaresearch.com/publicaciones/espana-situacion-comunitat-valenciana-primer-semestre-de-2025/</a></li>
+        <li>APD / Foro de Logística. (2024, abril). <em>Valencia puede convertirse en polo logístico de referencia en la región mediterránea</em> [Encuentro logístico Comunitat Valenciana]. Logística Profesional. <a href="https://www.logisticaprofesional.com/texto-diario/mostrar/4792835/valencia-puede-convertirse-polo-logistico-referencia-region-mediterranea" target="_blank">https://www.logisticaprofesional.com/</a></li>
+        <li>Diario El Canal Marítimo y Logístico. (2025, febrero). <em>El Gobierno valenciano creará un "gran cluster" en el que se integrarán el puerto de Valencia y el Corredor Mediterráneo.</em> <a href="https://www.diarioelcanal.com/gran-cluster-corredor-mediterraneo/" target="_blank">https://www.diarioelcanal.com/gran-cluster-corredor-mediterraneo/</a></li>
+        <li>Gestión Portuaria 360 / UPM. (2025, marzo). <em>Geopolítica y gobernanza portuaria: claves para el futuro de nuestros puertos.</em> <a href="https://blogs.upm.es/gestionportuaria360/2025/03/03/geopolitica-y-gobernanza-portuaria-claves-para-el-futuro-de-nuestros-puertos/" target="_blank">https://blogs.upm.es/gestionportuaria360/2025/03/03/</a></li>
+        <li>Revista Economía. (2025, julio). <em>Puerto de Valencia traza su ruta al 2035 con foco en sostenibilidad, digitalización y liderazgo logístico.</em> <a href="https://www.revistaeconomia.com/puerto-de-valencia-traza-su-ruta-al-2035-con-foco-en-sostenibilidad-digitalizacion-y-liderazgo-logistico/" target="_blank">https://www.revistaeconomia.com/</a></li>
+      </ol>
+
+      <h3 style="margin-top: 2.5rem;">D · Literatura Académica</h3>
+      <ol class="biblio-list">
+        <li>Giffinger, R., Fertner, C., Kramar, H., Kalasek, R., Pichler-Milanović, N., &amp; Meijers, E. (2007). <em>Smart cities: Ranking of European medium-sized cities.</em> Centre of Regional Science (SRF), Technische Universität Wien.</li>
+        <li>Zunino, H., Espinoza, C., Huiliñir-Curío, V., &amp; Vallejos-Romero, A. (2020). Artificial intelligence in the urban environment: Smart cities as models for developing innovation and sustainability. <em>Sustainability, 12</em>(19), 7860. <a href="https://doi.org/10.3390/su12197860" target="_blank">https://doi.org/10.3390/su12197860</a></li>
+        <li>Sánchez-González, D., Díez-Pisonero, R., &amp; Gago-García, C. (2020). A social network analysis of the Spanish network of smart cities (RECI). <em>Sustainability, 12</em>(12), 5219. <a href="https://doi.org/10.3390/su12125219" target="_blank">https://doi.org/10.3390/su12125219</a></li>
+        <li>Sharifi, A., Allam, Z., Feingold, B. J., &amp; Mofidi, A. (2022). Criteria for smart city identification: A systematic literature review. <em>Sustainability, 14</em>(8), 4448. <a href="https://doi.org/10.3390/su14084448" target="_blank">https://doi.org/10.3390/su14084448</a></li>
+        <li>Bıyık, C., Abareshi, A., Paz, A., Ruiz, R. A., Battarra, R., Rogers, C. D. F., &amp; Lizarraga, C. (2021). Smart mobility adoption: A review of the literature. <em>Smart Cities, 4</em>(3), 1275–1308. <a href="https://doi.org/10.3390/smartcities4030061" target="_blank">https://doi.org/10.3390/smartcities4030061</a></li>
+        <li>Dameri, R. P., Ricciardi, F., &amp; D'Auria, B. (2021). Smart city domains system framework: Review of the current status. <em>IEEE Access, 9</em>, 167468–167484. <a href="https://doi.org/10.1109/ACCESS.2021.3136613" target="_blank">https://doi.org/10.1109/ACCESS.2021.3136613</a></li>
+        <li>Saenko, I., Kotenko, I., &amp; Kushnerevich, A. (2023). Artificial intelligence and smart city ethics: A systematic review. <em>IEEE Access.</em> <a href="https://doi.org/10.1109/ACCESS.2023.3287203" target="_blank">https://doi.org/10.1109/ACCESS.2023.3287203</a></li>
+        <li>Oosterlynck, S., Albisson, J., Raco, M., &amp; Swerts, E. (2021). Planning from failure: Transforming a waterfront through experimentation in a placemaking living lab. <em>Urban Planning, 6</em>(3), 303–315. <a href="https://doi.org/10.17645/up.v6i3.3586" target="_blank">https://doi.org/10.17645/up.v6i3.3586</a></li>
+        <li>Crișan-Mitra, C., Stanca, L., &amp; Dabija, D.-C. (2022). The role of data platforms in the COVID-19 crisis: A smart city perspective. <em>Aslib Journal of Information Management, 75</em>(6), 1033–1055. <a href="https://doi.org/10.1108/AJIM-02-2022-0088" target="_blank">https://doi.org/10.1108/AJIM-02-2022-0088</a></li>
+        <li>Allam, Z., Dey, G., &amp; Jones, D. S. (2021). Blockchain technology in the smart city: A bibliometric review. <em>Quality &amp; Quantity, 56</em>, 2875–2906. <a href="https://doi.org/10.1007/s11135-021-01251-2" target="_blank">https://doi.org/10.1007/s11135-021-01251-2</a></li>
+        <li>Trencher, G., &amp; Karvonen, A. (2022). Smart cities as hybrid spaces of governance: Beyond the hard/soft dichotomy in cyber-urbanization. <em>Sustainability, 14</em>(16), 10080. <a href="https://doi.org/10.3390/su141610080" target="_blank">https://doi.org/10.3390/su141610080</a></li>
+        <li>Masood, R., Afzal, M. K., Ur Rehman, S., &amp; Ahmad, Z. (2022). A decision support framework to conceptualize the impact of 5G on smart city ecosystem. <em>IEEE Access, 10</em>, 50435–50456. <a href="https://doi.org/10.1109/ACCESS.2022.3173534" target="_blank">https://doi.org/10.1109/ACCESS.2022.3173534</a></li>
+      </ol>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Informe Académico · Valencia como Modelo de Smart City · Febrero 2026</p>
+  <p>Elaborado con fuentes institucionales, primarias y literatura revisada por pares · APA 7.ª ed.</p>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.07 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
